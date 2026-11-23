@@ -136,6 +136,8 @@ in
           # set the python path so it's the darwin one
           export PATH="$(brew --prefix python)/libexec/bin:$PATH"
 
+          # makes brew info logs shut up
+          export HOMEBREW_NO_ENV_HINTS=1
         ''}
 
         # Source p10k configuration
