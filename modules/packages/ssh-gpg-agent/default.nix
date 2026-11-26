@@ -19,6 +19,11 @@ let
   #   }
   # ];
 
+  # gpg-agent's ssh socket. Mirrors `gpgconf --list-dirs agent-ssh-socket` for
+  # the default GNUPGHOME; %i is ssh_config's token for the local uid.
+  gpgSshSocket =
+    if isDarwin then "~/.gnupg/S.gpg-agent.ssh" else "/run/user/%i/gnupg/S.gpg-agent.ssh";
+
   # Generate sshcontrol content from keygrips list
   sshcontrolContent =
     if gpgSshKeygrips == [ ] then
@@ -92,10 +97,18 @@ in
     };
   };
 
+  # OpenSSH's own agent owns SSH_AUTH_SOCK: gpg-agent's ssh emulation rejects
+  # FIDO (sk-*) keys, so ssh-add, AddKeysToAgent and agent forwarding of those
+  # keys need a real ssh-agent. nixpkgs' openssh is built with FIDO support.
+  services.ssh-agent.enable = true;
+
   # GPG Agent configuration
   services.gpg-agent = {
     enable = true;
-    enableSshSupport = true;
+    # Not enableSshSupport: that also points SSH_AUTH_SOCK at gpg-agent, which
+    # clashes with services.ssh-agent. enable-ssh-support in extraConfig keeps
+    # the gpg ssh socket alive for hosts that opt in with IdentityAgent.
+    enableSshSupport = false;
     enableExtraSocket = true;
 
     # default-cache-ttl is the idle timer (resets on each use); max-cache-ttl is
@@ -126,9 +139,39 @@ in
     # pinentry-program line so extraConfig can supply the absolute path.
     # Requires the "pinentry-mac" brew declared in darwin/configuration.nix.
     pinentry.package = if isLinux then pkgs.pinentry-gnome3 else null;
-    extraConfig = lib.optionalString isDarwin ''
+    extraConfig = ''
+      enable-ssh-support
+    ''
+    + lib.optionalString isDarwin ''
       pinentry-program /opt/homebrew/bin/pinentry-mac
     '';
+  };
+
+  # enableSshSupport used to run this in every interactive shell. Keep it: on
+  # Darwin nothing else starts gpg-agent at login (its launchd agent is disabled
+  # below), so ~/.gnupg/S.gpg-agent.ssh would not exist for IdentityAgent until
+  # some gpg command happened to spawn the agent.
+  programs.zsh.initContent = ''
+    ${pkgs.gnupg}/bin/gpg-connect-agent --quiet updatestartuptty /bye > /dev/null
+  '';
+
+  # On Linux gpg-agent is socket-activated and only listens on sockets systemd
+  # hands it, so the ssh socket that enableSshSupport would have declared has to
+  # be declared here. FileDescriptorName "ssh" is what gpg-agent --supervised
+  # looks for.
+  systemd.user.sockets.gpg-agent-ssh = lib.mkIf isLinux {
+    Unit = {
+      Description = "GnuPG cryptographic agent (ssh-agent emulation)";
+      Documentation = "man:gpg-agent(1) man:ssh-add(1) man:ssh-agent(1) man:ssh(1)";
+    };
+    Socket = {
+      ListenStream = "%t/gnupg/S.gpg-agent.ssh";
+      FileDescriptorName = "ssh";
+      Service = "gpg-agent.service";
+      SocketMode = "0600";
+      DirectoryMode = "0700";
+    };
+    Install.WantedBy = [ "sockets.target" ];
   };
 
   # On Darwin, home-manager's launchd agent binds the agent sockets under
@@ -145,7 +188,7 @@ in
   # override.
   launchd.agents.gpg-agent.enable = lib.mkIf isDarwin (lib.mkForce false);
 
-  # SSH configuration to use GPG agent
+  # SSH client configuration
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false; # Disable auto-defaults, set explicitly below
@@ -163,7 +206,15 @@ in
         forwardX11 = false;
         serverAliveInterval = 60;
         serverAliveCountMax = 30;
+        # GPG card key until an SK key is enrolled on the servers.
+        # Every host without its own identityAgent inherits this gpg socket.
+        # To have a host use the OpenSSH agent (needed for sk-* keys), give its
+        # block identityAgent = "SSH_AUTH_SOCK". That literal keyword (no $)
+        # makes ssh take the socket path from the $SSH_AUTH_SOCK environment
+        # variable, which services.ssh-agent sets. Host * is emitted last and
+        # the first value ssh finds wins, so the host block takes precedence.
         identityFile = "~/.ssh/gpg.pub";
+        identityAgent = gpgSshSocket;
         user = "adm";
         addKeysToAgent = "yes";
         # Explicit defaults (previously auto-added by home-manager)
@@ -196,7 +247,7 @@ in
         port = 22;
         user = "hermes";
         identityFile = "~/.ssh/id_ed25519";
-        identityAgent = "~/.gnupg/S.gpg-agent.ssh";
+        identityAgent = gpgSshSocket;
       };
     };
   };

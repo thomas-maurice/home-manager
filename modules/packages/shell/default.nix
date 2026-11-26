@@ -157,12 +157,6 @@ in
         # if which direnv 2>&1 > /dev/null; then
         #   eval "$(direnv hook zsh)"
         # fi;
-
-        # Point SSH at the gpg-agent socket. Ask gpgconf rather than hardcoding a
-        # path per platform: socketdir is /run/user/$UID/gnupg on Linux and
-        # $GNUPGHOME on macOS, it is computed at runtime, and it is not
-        # settable from gpg-agent.conf.
-        export SSH_AUTH_SOCK="$(${pkgs.gnupg}/bin/gpgconf --list-dirs agent-ssh-socket)"
       ''
     ];
   };
