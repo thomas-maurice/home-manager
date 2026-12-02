@@ -76,6 +76,8 @@ in
       k = "kubectl";
       vim = "nvim";
       hmu = "nix flake update --flake ~/.config/home-manager";
+      z = "zellij";
+      za = "zellij attach -c";
       # hm and hm-clean are profile-specific, defined in profiles/*.nix
     };
 
