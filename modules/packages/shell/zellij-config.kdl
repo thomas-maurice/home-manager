@@ -1,7 +1,7 @@
 show_startup_tips false
 show_release_notes false
 
-theme "retro-wave"
+theme "gruvbox-dark"
 
 on_quit "ask_quit"
 
