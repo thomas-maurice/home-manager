@@ -1,0 +1,35 @@
+layout {
+    default_tab_template {
+        pane size=1 borderless=true {
+            plugin location="tab-bar"
+        }
+        children                    // where each tab's panes go
+        pane size=1 borderless=true {
+            plugin location="status-bar"
+        }
+    }
+    // Editor on the left; on the right, a shell above a smaller logs pane
+    tab name="mixed" {
+        pane split_direction="vertical" {        // left | right
+            pane name="editor" size="60%"
+            pane {                                // right column, stacked
+                pane name="shell"
+                pane name="logs" size="30%"
+            }
+        }
+    }
+
+    // 2×2 grid: two rows stacked, each row split side by side
+    tab name="grid" {
+        pane {                                    // rows, stacked
+            pane split_direction="vertical" {     // top row: a | b
+                pane name="a"
+                pane name="b"
+            }
+            pane split_direction="vertical" {     // bottom row: c | d
+                pane name="c"
+                pane name="d"
+            }
+        }
+    }
+}

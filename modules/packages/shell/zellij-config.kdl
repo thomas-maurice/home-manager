@@ -1,7 +1,7 @@
 show_startup_tips false
 show_release_notes false
 
-theme "gruvbox-dark"
+theme "iceberg-dark"
 
 on_quit "ask_quit"
 
@@ -11,7 +11,7 @@ mouse_scroll_resize false
 context_menu_enabled false
 mouse_mode true
 
-default_layout "default"
+default_layout "thomas"
 
 pane_frames true
 pane_frame_style "titles"
@@ -51,6 +51,10 @@ keybinds clear-defaults=true {
     bind "x" { CloseFocus; SwitchToMode "normal"; }
     bind "X" { CloseTab; SwitchToMode "normal"; }
 
+    // Layouts
+    bind "=" { ApplyTiledSwapLayout "even-rows"; SwitchToMode "normal"; }
+    bind "+" { ApplyTiledSwapLayout "even-columns"; SwitchToMode "normal"; }
+
     // Tabs management
     bind "c" { NewTab; SwitchToMode "normal"; }
     bind "E" { SwitchToMode "renametab"; }
@@ -75,7 +79,7 @@ keybinds clear-defaults=true {
     // Pane management
     bind "r" { SwitchToMode "resize"; }
     bind "e" { SwitchToMode "renamepane"; PaneNameInput 0; }
-    bind "m" { ToggleActiveSyncTab; }
+    bind "m" { ToggleActiveSyncTab; SwitchToMode "normal"; }
     bind "Alt m" { SwitchToMode "move"; }
 
     bind "Alt b" { BreakPane; SwitchToMode "normal"; }
