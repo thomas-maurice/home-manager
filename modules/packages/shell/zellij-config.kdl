@@ -19,7 +19,7 @@ pane_frame_style "titles"
 scroll_buffer_size 100000
 
 on_force_close "detach"
-session_serialization true
+session_serialization false
 // To save the srollback if needed
 // serialize_pane_viewport true
 

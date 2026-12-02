@@ -77,7 +77,7 @@ in
       vim = "nvim";
       hmu = "nix flake update --flake ~/.config/home-manager";
       z = "zellij";
-      za = "zellij attach -c";
+      za = "zellij delete-session thomas 2>/dev/null; zellij attach -c thomas";
       # hm and hm-clean are profile-specific, defined in profiles/*.nix
     };
 
