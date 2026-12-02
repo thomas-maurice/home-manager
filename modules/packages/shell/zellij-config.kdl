@@ -99,6 +99,7 @@ keybinds clear-defaults=true {
 
     // Floating panes
     bind "Alt f" { ToggleFloatingPanes; }
+    bind "F" { NewFloatingPane; SwitchToMode "normal"; }
     bind "f" { TogglePaneEmbedOrFloating; }
 
     // Locked mode
