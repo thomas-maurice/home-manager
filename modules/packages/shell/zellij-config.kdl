@@ -8,6 +8,7 @@ on_quit "ask_quit"
 mouse_hover_effects true
 mouse_hover_tips true
 mouse_scroll_resize false
+context_menu_enabled false
 mouse_mode true
 
 default_layout "default"
@@ -52,7 +53,7 @@ keybinds clear-defaults=true {
 
     // Tabs management
     bind "c" { NewTab; SwitchToMode "normal"; }
-    bind "Shift r" { SwitchToMode "renametab"; }
+    bind "E" { SwitchToMode "renametab"; }
 
     bind "p" { GoToPreviousTab; SwitchToMode "normal"; }
     bind "Shift left" { GoToPreviousTab; }
