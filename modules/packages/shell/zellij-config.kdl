@@ -38,6 +38,7 @@ keybinds clear-defaults=true {
     bind "Alt l" { MoveFocusOrTab "right"; }
 
     bind "Alt f" { ToggleFloatingPanes; }
+    bind "Alt m" { ToggleActiveSyncTab; SwitchToMode "normal"; }
   }
 
   tmux {
@@ -57,7 +58,7 @@ keybinds clear-defaults=true {
 
     // Tabs management
     bind "c" { NewTab; SwitchToMode "normal"; }
-    bind "E" { SwitchToMode "renametab"; }
+    bind "E" { SwitchToMode "renametab"; TabNameInput 0; }
 
     bind "p" { GoToPreviousTab; SwitchToMode "normal"; }
     bind "Shift left" { GoToPreviousTab; }
@@ -79,8 +80,7 @@ keybinds clear-defaults=true {
     // Pane management
     bind "r" { SwitchToMode "resize"; }
     bind "e" { SwitchToMode "renamepane"; PaneNameInput 0; }
-    bind "m" { ToggleActiveSyncTab; SwitchToMode "normal"; }
-    bind "Alt m" { SwitchToMode "move"; }
+    bind "m" { SwitchToMode "move"; }
 
     bind "Alt b" { BreakPane; SwitchToMode "normal"; }
 
@@ -104,7 +104,7 @@ keybinds clear-defaults=true {
     // Floating panes
     bind "Alt f" { ToggleFloatingPanes; }
     bind "F" { NewFloatingPane; SwitchToMode "normal"; }
-    bind "f" { TogglePaneEmbedOrFloating; }
+    bind "f" { TogglePaneEmbedOrFloating; SwitchToMode "normal"; }
 
     // Locked mode
     bind "L" { SwitchToMode "locked"; }
@@ -133,6 +133,12 @@ keybinds clear-defaults=true {
     bind "Enter" { SwitchToMode "normal"; }
     bind "Esc" { UndoRenamePane; SwitchToMode "normal"; }
   }
+
+  renamesession {
+    bind "Enter" { SwitchToMode "normal"; }
+    bind "Esc" { UndoRenameSession; SwitchToMode "normal"; }
+  }
+
   scroll {
     bind "up" { ScrollUp; }
     bind "down" { ScrollDown; }
@@ -230,7 +236,8 @@ keybinds clear-defaults=true {
       }
       SwitchToMode "normal"
     }
-
+  
+    bind "e" { SwitchToMode "renamesession"; SessionNameInput 0; }
     bind "d" { Detach; }
     bind "q" { Quit ; }
 
