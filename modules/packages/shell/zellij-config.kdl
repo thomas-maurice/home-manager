@@ -24,6 +24,10 @@ session_serialization false
 // serialize_pane_viewport true
 
 keybinds clear-defaults=true {
+  shared {
+    bind "Super c" { Copy; }
+  }
+
   normal {
     bind "Ctrl a" { SwitchToMode "tmux"; }
 
