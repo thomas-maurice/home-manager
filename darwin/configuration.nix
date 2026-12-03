@@ -116,6 +116,7 @@
       "caffeine" # Keep Mac awake
       "claude-code"
       "claude"
+      "clop"
       "grandperspective"
       # "macos-fuse-t/homebrew-cask/fuse-t"
       # auto_updates cask: plain `brew upgrade` skips it, and the GUI app that
