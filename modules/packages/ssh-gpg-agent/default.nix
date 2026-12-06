@@ -42,7 +42,7 @@ in
       gnupg
     ]
     ++ lib.optionals isLinux [
-      pinentry-gnome3
+      pinentry-curses
       pcsclite # PC/SC smartcard library (Linux only)
       pcsc-tools # Tools for testing smartcard readers (Linux only)
     ];
@@ -138,7 +138,11 @@ in
     # Setting the package to null suppresses home-manager's own
     # pinentry-program line so extraConfig can supply the absolute path.
     # Requires the "pinentry-mac" brew declared in darwin/configuration.nix.
-    pinentry.package = if isLinux then pkgs.pinentry-gnome3 else null;
+    #
+    # On Linux, curses in the terminal rather than a GUI dialog. pinentry-gnome3
+    # also ended up in curses on KDE (no Gcr prompter), but on whatever tty the
+    # last shell registered; see the updatestartuptty Match block below.
+    pinentry.package = if isLinux then pkgs.pinentry-curses else null;
     extraConfig = ''
       enable-ssh-support
     ''
@@ -277,6 +281,16 @@ in
       vault-cert-2-rsa = {
         header = ''Match host *.maurice.fr,!git.maurice.fr exec "%d/bin/ssh-cert-valid %d/.ssh/id_rsa-cert.pub"'';
         certificateFile = "~/.ssh/id_rsa-cert.pub";
+      };
+      # gpg-agent opens pinentry on the tty it was last told about, and the ssh
+      # agent protocol cannot pass the client's tty along. Without this, the
+      # curses prompt lands in whichever pane opened a shell last, fighting
+      # the shell there for the keyboard. Re-registering the current tty
+      # (from GPG_TTY) on every connection puts it in the pane running ssh,
+      # where ssh is waiting on the agent and nothing else reads input. exec
+      # always succeeds via `true`, so the block only runs the command.
+      gpg-tty = lib.mkIf isLinux {
+        header = ''Match host * exec "${pkgs.gnupg}/bin/gpg-connect-agent --quiet updatestartuptty /bye >/dev/null 2>&1; true"'';
       };
       vault-cert-3-rsa2 = {
         header = ''Match host *.maurice.fr,!git.maurice.fr exec "%d/bin/ssh-cert-valid %d/.ssh/id_rsa2-cert.pub"'';
