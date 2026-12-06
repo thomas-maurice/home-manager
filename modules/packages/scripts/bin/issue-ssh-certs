@@ -13,7 +13,7 @@ SSH_VAULT_ROLE=${SSH_VAULT_ROLE:-user}
 
 if [ -z "${VAULT_TOKEN}" ]; then
   echo "❌ You need to have VAULT_TOKEN set"
-  return 1
+  exit 1
 fi;
 
 to_epoch() {
