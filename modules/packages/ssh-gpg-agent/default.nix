@@ -249,6 +249,39 @@ in
         identityFile = "~/.ssh/id_ed25519";
         identityAgent = gpgSshSocket;
       };
+
+      # Hosts that trust the Vault SSH CA. identitiesOnly stops ssh from also
+      # offering every other key gpg-agent holds: each rejected key counts
+      # towards the server's MaxAuthTries and PerSourcePenalties. gpg.pub from
+      # Host * is still added after these as the fallback. git.maurice.fr is
+      # Forgejo, which has its own key.
+      "*.maurice.fr !git.maurice.fr" = {
+        identitiesOnly = true;
+        identityFile = [
+          "~/.ssh/id_ed25519"
+          "~/.ssh/id_rsa"
+          "~/.ssh/id_rsa2"
+        ];
+      };
+
+      # The short-lived Vault certs (issue-ssh-certs). certificateFile entries
+      # are offered before any plain key. ssh sends a certificate even after
+      # it has expired, so each one is only listed while ssh-cert-valid says
+      # it is valid; an expired cert is skipped and the plain keys are used.
+      # Blocks are written in name order, which is the order the certs are
+      # offered in.
+      vault-cert-1-ed25519 = {
+        header = ''Match host *.maurice.fr,!git.maurice.fr exec "%d/bin/ssh-cert-valid %d/.ssh/id_ed25519-cert.pub"'';
+        certificateFile = "~/.ssh/id_ed25519-cert.pub";
+      };
+      vault-cert-2-rsa = {
+        header = ''Match host *.maurice.fr,!git.maurice.fr exec "%d/bin/ssh-cert-valid %d/.ssh/id_rsa-cert.pub"'';
+        certificateFile = "~/.ssh/id_rsa-cert.pub";
+      };
+      vault-cert-3-rsa2 = {
+        header = ''Match host *.maurice.fr,!git.maurice.fr exec "%d/bin/ssh-cert-valid %d/.ssh/id_rsa2-cert.pub"'';
+        certificateFile = "~/.ssh/id_rsa2-cert.pub";
+      };
     };
   };
 

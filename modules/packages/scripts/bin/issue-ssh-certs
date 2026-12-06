@@ -1,6 +1,6 @@
 #!/bin/bash
 
-SSH_VAULT_PUB_KEYS=$(ls ~/.ssh/*.pub | grep -E 'id_(rsa|ed25519)')
+SSH_VAULT_PUB_KEYS=$(ls ~/.ssh/*.pub | grep -E 'id_(rsa|ed25519)' | grep -v -- '-cert\.pub$')
 SSH_VAULT_USERS=(
   ${USER}
   adm
@@ -26,7 +26,7 @@ to_epoch() {
 
 echo "Requesting signed certs, valid for ${TTL}"
 for pubkey in ${SSH_VAULT_PUB_KEYS[@]}; do
-  cert=$(echo ${pubkey} | sed -e 's/\.pub$/.pub-cert/')
+  cert=$(echo ${pubkey} | sed -e 's/\.pub$/-cert.pub/')
   echo " 📜 ${pubkey}"
   signed=$(
     vault write -format=json \
