@@ -1,0 +1,54 @@
+#!/bin/bash
+
+SSH_VAULT_PUB_KEYS=$(ls ~/.ssh/*.pub | grep -E 'id_(rsa|ed25519)')
+SSH_VAULT_USERS=(
+  ${USER}
+  adm
+  root
+)
+
+TTL=${SSH_CERT_TTL:-1d}
+SSH_VAULT_MOUNT=${SSH_VAULT_MOUNT:-prod/ssh}
+SSH_VAULT_ROLE=${SSH_VAULT_ROLE:-user}
+
+if [ -z "${VAULT_TOKEN}" ]; then
+  echo "❌ You need to have VAULT_TOKEN set"
+  return 1
+fi;
+
+to_epoch() {
+  if date --version >/dev/null 2>&1; then
+    date -d "$1" +%s                                  # GNU (Linux)
+  else
+    date -j -f "%Y-%m-%dT%H:%M:%S" "$1" +%s           # BSD (macOS)
+  fi
+}
+
+echo "Requesting signed certs, valid for ${TTL}"
+for pubkey in ${SSH_VAULT_PUB_KEYS[@]}; do
+  cert=$(echo ${pubkey} | sed -e 's/\.pub$/.pub-cert/')
+  echo " 📜 ${pubkey}"
+  signed=$(
+    vault write -format=json \
+      ${SSH_VAULT_MOUNT}/sign/${SSH_VAULT_ROLE} \
+      valid_principals=$(IFS=,; echo "${SSH_VAULT_USERS[*]}") \
+      public_key=@${pubkey} \
+      ttl=${TTL}
+    )
+  if [ $? -ne 0 ]; then
+    echo "  💀 failed to sign cert for key"
+    continue
+  fi;
+  certificate=$(printf '%s' "$signed" | jq -r '.data.signed_key')
+  serial=$(printf '%s' "$signed" | jq -r '.data.serial_number')
+  echo "${certificate}" > ${cert}
+  chmod 600 ${cert}
+  echo "  🔏 issued certificate ${cert} (serial ${serial})"  
+
+  expiry=$(ssh-keygen -Llf ${cert} | grep Valid | sed -e 's/.*to \(.*\)$/\1/')
+  expiry_ts=$(to_epoch "$expiry") || { echo "Could not convert date: $expiry" >&2; exit 2; }
+  now_ts=$(date +%s)
+  remaining=$(( expiry_ts - now_ts ))
+
+  echo "  ℹ️ certificate expiry: ${expiry} (${remaining} seconds)"
+done;

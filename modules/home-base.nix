@@ -18,6 +18,7 @@
     ./packages/asdf
     ./packages/ssh-gpg-agent
     ./packages/git
+    ./packages/scripts
   ];
 
   programs.home-manager.enable = true;
