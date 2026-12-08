@@ -148,7 +148,7 @@
                 # GPG SSH keygrips for laptop
                 gpgSshKeygrips = [
                   {
-                    keygrip = "FE5825898AACD0A85B53144F756E6B719294288C";
+                    keygrip = "4AD90A22C9FC0E8A31BFBE35940A1C29A497276A";
                     comment = "GPG SSH key for Work MacOS laptop";
                     flags = "0";
                   }
@@ -156,7 +156,7 @@
 
                 # Git configuration
                 git = {
-                  signingKey = "0x93279C752661EA56";
+                  signingKey = "0x89142D54BAEEB778";
                   user = {
                     name = "Thomas Maurice";
                     email = "thomas@weaviate.io";
