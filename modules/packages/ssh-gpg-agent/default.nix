@@ -201,7 +201,7 @@ in
       "github.com" = {
         hostname = "github.com";
         user = "git";
-        identityFile = "~/.ssh/id_ed25519";
+        identityFile = "~/.ssh/id_rsa";
         identitiesOnly = true;
       };
 
@@ -234,7 +234,7 @@ in
         hostname = "git.maurice.fr";
         port = 2222;
         user = "gitea";
-        identityFile = "~/.ssh/id_ed25519";
+        identityFile = "~/.ssh/id_rsa";
         addKeysToAgent = "yes";
       };
 
@@ -250,7 +250,7 @@ in
         hostname = "jarvis.lil.maurice.fr";
         port = 22;
         user = "hermes";
-        identityFile = "~/.ssh/id_ed25519";
+        identityFile = "~/.ssh/id_rsa";
         identityAgent = gpgSshSocket;
       };
 
