@@ -206,17 +206,7 @@
                 # subkey.
                 gpgSshKeygrips = [
                   {
-                    keygrip = "A3EC6675FD626164390B17BD9EF0FD44A3F61D85";
-                    comment = "ssh key ~/.ssh/id_ed25519 (thomas@thonkpad)";
-                    flags = "0";
-                  }
-                  {
-                    keygrip = "AA3CA300813B241997A207E90BBF7F07F025A194";
-                    comment = "ssh key ~/.ssh/id_rsa";
-                    flags = "0";
-                  }
-                  {
-                    keygrip = "A12EA21D952DB75C316811CFBB001B3577D62616";
+                    keygrip = "3DA364E54A140AAE3D53A56753AD90487BC005D2";
                     comment = "GPG SSH key for Linux laptop";
                     flags = "0";
                   }
@@ -224,7 +214,7 @@
 
                 # Git configuration
                 git = {
-                  signingKey = "0xD9D476B39F713FD1";
+                  signingKey = "0x771D5D47A448D501";
                   user = {
                     name = "Thomas Maurice";
                     email = "thomas@maurice.fr";
