@@ -104,7 +104,7 @@
       "stm32flash"
       "stlink"
       "sqlite"
-      "anomalyco/tap/opencode"
+      "opencode"
       "oven-sh/bun/bun"
       "ykman"
       "uv"
