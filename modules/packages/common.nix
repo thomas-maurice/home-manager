@@ -10,6 +10,22 @@ let
   pwgen-patched = pkgs.pwgen.override {
     stdenv = pkgs.llvmPackages_18.stdenv;
   };
+
+  # nixd 2.9.4 does not build with LLVM 22 or newer, and nixpkgs defaults to 23.
+  nixd-llvm21 = pkgs.nixd.override {
+    llvmPackages = pkgs.llvmPackages_21;
+  };
+
+  # devenv builds its own Nix 2.35 fork on top of nixComponents_git, which
+  # nixpkgs moved to libgit2 2.x. The fork still needs the 1.9 API.
+  devenv-libgit2_1 = pkgs.devenv.override {
+    nixd = nixd-llvm21;
+    nixVersions = pkgs.nixVersions // {
+      nixComponents_git = pkgs.nixVersions.nixComponents_git.overrideScope (
+        _: _: { inherit (pkgs) libgit2; }
+      );
+    };
+  };
 in
 {
   # Packages for all platforms
@@ -23,7 +39,7 @@ in
     curl
     # provided through nix direnv
     # direnv
-    devenv
+    devenv-libgit2_1
     fastfetch
     fzf
     # git
@@ -117,7 +133,7 @@ in
 
     # nix specific things
     nil
-    nixd
+    nixd-llvm21
     nixfmt
     nvd
 
