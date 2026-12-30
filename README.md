@@ -125,6 +125,8 @@ nix store optimise
         │   └── default.nix      # asdf version manager configuration
         ├── neovim/
         │   └── default.nix      # Neovim configuration
+        ├── openwrt/
+        │   └── default.nix      # OpenWrt build sandbox (openwrt-env)
         ├── ssh-gpg-agent/
         │   └── default.nix      # GPG agent + SSH configuration
         └── shell/

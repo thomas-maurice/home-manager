@@ -3,6 +3,7 @@
 {
   imports = [
     ../home-linux.nix
+    ../packages/openwrt
   ];
 
   # Linux desktop specific configuration

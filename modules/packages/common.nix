@@ -33,7 +33,8 @@ in
     imagemagick
     jq
     lazygit
-    powerline
+    # nixpkgs' metadata check can't find powerline under its package name.
+    (powerline.overrideAttrs { dontCheckPythonMetadata = true; })
     pwgen
     qrencode
     rclone
